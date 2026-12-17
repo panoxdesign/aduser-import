@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  actor B as AE-Team
+  participant S as Skript
+  participant K as Keycloak
+  participant A as AD
+  participant M as Mailserver
+
+  B->>S: Stichtag starten (Identity Brokering, mit Bestätigung)
+  S->>A: Vorabprüfung: Referenzkonto lesen
+  S->>K: Selbstregistrierung und Passwort vergessen abschalten
+  S->>K: Benutzer abrufen
+  S->>A: Jeden Benutzer prüfen (wie im Probelauf)
+  alt Ergebnis nicht plausibel
+    S-->>B: Abbruch, kein Benutzer verändert
+  else plausibel
+    loop für jeden Klärfall
+      S->>K: Benutzer deaktivieren, Grund vermerken
+      S->>M: Klärfall-Mail
+    end
+    loop für jeden Unbestätigten Benutzer
+      S->>K: Benutzer deaktivieren, Passwort löschen
+    end
+    loop für jeden verknüpfbaren Benutzer
+      S->>K: Keycloak-Passwort löschen, Status vermerken
+    end
+    Note over S,K: Erst jetzt, wenn alle unpassenden Benutzer deaktiviert sind:
+    S->>K: Identity Provider einschalten
+    S->>K: Anmeldeseite leitet direkt zur Firmenanmeldung weiter
+    S-->>B: Bericht
+  end
+  Note over K: Die Verbindung zum AD-Konto entsteht beim ersten Login jeder Person.

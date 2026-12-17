@@ -1,0 +1,22 @@
+flowchart TD
+  S(["Person meldet sich beim Support<br/>(nach Klärfall-Mail oder Hinweis auf der Login-Seite)"]) --> I{"Identität geprüft?<br/>(z. B. Rückruf über die<br/>bekannte Firmennummer)"}
+  I -- nein --> X["Nichts ändern"]
+  I -- ja --> Z{"Vor oder nach<br/>dem Stichtag?"}
+  Z -- vor --> V1["Support korrigiert Kennung<br/>oder E-Mail in Keycloak"]
+  V1 --> V2(["Verknüpfung erfolgt automatisch am Stichtag"])
+  Z -- nach --> E1["Skript im Einzelmodus starten,<br/>mit den korrigierten Werten"]
+  E1 --> E2{"Passen die korrigierten<br/>Daten zum AD-Konto?"}
+  E2 -- nein --> E3["Nichts geändert<br/>Daten weiter klären,<br/>ggf. AD-Team pflegt E-Mail nach"]
+  E2 -- ja --> W{"Variante?"}
+  W -- "User Federation,<br/>Kennung bleibt" --> F1["Verknüpfen mit gleicher<br/>interner ID und aktivieren"]
+  W -- "User Federation,<br/>Kennung ändert sich" --> F2["Sicherung als Datei,<br/>AD-Konto neu übernehmen,<br/>Rollen und Gruppen übertragen,<br/>alten Benutzer löschen"]
+  W -- "Identity Brokering" --> B1["Daten korrigieren, Passwort entfernen,<br/>aktivieren; Verbindung beim<br/>nächsten Login"]
+  F1 --> K{"Hat sich die<br/>ITBC-Kennung geändert?"}
+  F2 --> K
+  B1 --> K
+  K -- ja --> N["Anwendungsverantwortliche informieren"]
+  K -- nein --> Ende(["Fertig"])
+  N --> Ende
+
+  classDef stop fill:#fdecea,stroke:#c62828,color:#1a1a1a
+  class X,E3 stop

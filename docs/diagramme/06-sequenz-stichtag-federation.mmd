@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor B as AE-Team
+  participant S as Skript
+  participant K as Keycloak
+  participant A as AD
+  participant M as Mailserver
+
+  B->>S: Stichtag starten (User Federation, mit Bestätigung)
+  S->>A: Vorabprüfung: Referenzkonto lesen
+  S->>K: Selbstregistrierung und Passwort vergessen abschalten
+  S->>K: Benutzer abrufen
+  S->>A: Jeden Benutzer prüfen (wie im Probelauf)
+  alt Ergebnis nicht plausibel
+    S-->>B: Abbruch, kein Benutzer verändert
+  else plausibel
+    loop für jeden Klärfall
+      S->>K: Benutzer deaktivieren, Grund vermerken
+      S->>M: Klärfall-Mail
+    end
+    loop für jeden Unbestätigten Benutzer
+      S->>K: Benutzer deaktivieren, Passwort löschen
+    end
+    loop für jeden verknüpfbaren Benutzer
+      S->>K: Rollen und Gruppen merken
+      S->>K: Benutzer mit gleicher interner ID neu schreiben:<br/>Verbindung zum AD-Konto, ohne Keycloak-Passwort,<br/>mit denselben Rollen und Gruppen
+      S->>K: Nachkontrolle: gleiche ID, gleiche Rollen und Gruppen, kein Passwort
+      opt Nachkontrolle fehlgeschlagen
+        S->>K: Benutzer als Klärfall deaktivieren
+      end
+    end
+    S->>K: LDAP-Anbindung einschalten
+    S-->>B: Bericht
+  end

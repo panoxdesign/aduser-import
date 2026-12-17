@@ -1,0 +1,18 @@
+stateDiagram-v2
+  direction LR
+  state "Unbestätigter Benutzer" as U
+  state "Lokaler Benutzer" as L
+  state "Klärfall (deaktiviert)" as K
+  state "Unbestätigt (deaktiviert)" as UD
+  state "Verknüpfter Benutzer" as V
+
+  [*] --> U: registriert sich
+  U --> L: bestätigt Firmen-E-Mail
+  L --> L: Support korrigiert Daten (vor dem Stichtag)
+  L --> V: Stichtag, Daten passen zum AD-Konto
+  L --> K: Stichtag, Daten passen nicht
+  U --> UD: Stichtag
+  K --> V: Support, Einzelmodus nach Identitätsprüfung
+  UD --> V: Support, Einzelmodus nach Identitätsprüfung
+  UD --> [*]: Support löscht den Benutzer
+  [*] --> V: nur AD-Konto, erster Login nach dem Stichtag

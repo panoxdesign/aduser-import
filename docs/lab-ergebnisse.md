@@ -3,6 +3,8 @@
 Stand: 16.12.2026 · Keycloak 26.8.3 (`keycloak/keycloak:26.8.3` von Docker Hub), Samba AD DC 4.25 als AD-Ersatz
 Lab und Bedienung: [lab/README.md](../lab/README.md) · Ablauf: [ablauf-verknuepfung.md](ablauf-verknuepfung.md)
 
+In diesem Dokument und im Skript steht **Variante F** für User Federation (LDAP) und **Variante B** für Identity Brokering (ADFS oder Entra ID).
+
 **Ergebnis:** Der Ablauf funktioniert in **beiden Varianten** ohne Keycloak-Eigenentwicklung. Der End-to-End-Test (`lab/lab.sh test`) spielt Phase 0 bis 4 und die Support-Fälle durch, mit 47 Prüfungen für Variante F und 51 für Variante B, alle bestanden. Es gab aber Befunde, die das Konzept präzisieren. Am wichtigsten sind **B2** (Verknüpfung in Variante F nur per Partial Import) und **C1** (Variante B ist nur durch die Reihenfolge am Stichtag sicher).
 
 ---
@@ -82,7 +84,7 @@ Lab und Bedienung: [lab/README.md](../lab/README.md) · Ablauf: [ablauf-verknuep
 
 **D3. Das LDAPS-Zertifikat muss sauber sein.** Python ab 3.13 lehnt das selbst erzeugte Samba-Zertifikat ab, weil ihm der Authority Key Identifier fehlt. Im Lab gibt es deshalb eine eigene CA (`lab/certs/gen-certs.sh`). Für den Betrieb heißt das: Das Skript braucht die CA des Firmen-AD (`LDAP_CA_FILE`).
 
-**D4. Passwort der Klärfälle** (entschieden, E7): Das Skript lässt es am Stichtag unberührt. Der Benutzer ist ja deaktiviert, und so sieht die Person mit ihrem alten Passwort „Konto gesperrt, bitte Support“ statt „Passwort falsch“. Entfernt wird es erst bei der Verknüpfung im Einzelmodus. Bei Unbestätigten wird es gelöscht, dort gibt es aber ohnehin keins (A1).
+**D4. Passwort der Klärfälle** (entschieden am 16.12.2026): Das Skript lässt es am Stichtag unberührt. Der Benutzer ist ja deaktiviert, und so sieht die Person mit ihrem alten Passwort „Konto gesperrt, bitte Support“ statt „Passwort falsch“. Entfernt wird es erst bei der Verknüpfung im Einzelmodus. Bei Unbestätigten wird es gelöscht, dort gibt es aber ohnehin keins (A1).
 
 ---
 
@@ -90,8 +92,8 @@ Lab und Bedienung: [lab/README.md](../lab/README.md) · Ablauf: [ablauf-verknuep
 
 In [ablauf-verknuepfung.md](ablauf-verknuepfung.md) eingearbeitet:
 
-1. E4 präzisiert: In Variante F heißt „verknüpfen“ technisch Partial Import mit gleicher ID ([ADR 0002](adr/0002-variante-f-partial-import.md)). Bei einem Kennungswechsel nach dem Stichtag bekommt der Benutzer eine neue ID.
-2. E5 technisch präzisiert: `editUsernameAllowed=true`, Schreibrecht für `username` nur `admin`.
+1. Verknüpfung präzisiert: In Variante F heißt „verknüpfen“ technisch Partial Import mit gleicher ID ([ADR 0002](adr/0002-variante-f-partial-import.md)). Bei einem Kennungswechsel nach dem Stichtag bekommt der Benutzer eine neue ID.
+2. Sperre der Kennung für Benutzer technisch präzisiert: `editUsernameAllowed=true`, Schreibrecht für `username` nur `admin`.
 3. Stichtag-Reihenfolge festgelegt: erst deaktivieren, dann verknüpfen, zuletzt die AD-Anbindung aktivieren. Für Variante B ist das sicherheitskritisch.
 4. Support nach dem Stichtag: Korrekturen nur über den Einzelmodus des Skripts.
 5. Firmen-E-Mail für Benutzer gesperrt (A4), Passwort der Klärfälle bleibt unberührt (D4).
