@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor P as Person
+  participant App as Anwendung
+  participant K as Keycloak
+  participant A as AD
+
+  P->>App: Anwendung öffnen
+  App->>K: Weiterleitung zur Anmeldung
+  P->>K: ITBC-Kennung und AD-Passwort eingeben
+  alt Verknüpfter Benutzer
+    K->>A: Passwort am verknüpften AD-Konto prüfen
+    A-->>K: korrekt
+  else Neue Person, hat sich nie registriert
+    K->>A: AD-Konto zur Kennung suchen und Passwort prüfen
+    A-->>K: korrekt
+    K->>K: Benutzer anlegen, Mitarbeiterrolle vergeben
+  else Klärfall oder Unbestätigt (deaktiviert)
+    K-->>P: Meldung "Konto gesperrt" mit Support-Kontakt
+  end
+  K-->>App: Anmeldung erfolgreich, ITBC-Kennung und Rollen

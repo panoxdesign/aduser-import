@@ -1,0 +1,11 @@
+flowchart LR
+  P0["<b>Vor dem Go-live</b><br/>Regeln für die Registrierung<br/>in Keycloak einrichten"]
+  P1["<b>Go-live bis Ankündigung</b><br/>Personen registrieren sich selbst<br/>Anmeldung mit Keycloak-Passwort"]
+  P2["<b>Stichtag minus 14 Tage</b><br/>Ankündigung an alle<br/>Probelauf und Klärfall-Mails<br/>Support klärt Fälle"]
+  P3["<b>Stichtag</b><br/>Skript verknüpft alle<br/>passenden Benutzer<br/>AD-Anmeldung wird aktiviert"]
+  P4["<b>Danach</b><br/>Anmeldung nur mit AD-Konto<br/>Support klärt Restfälle"]
+  P0 --> P1 --> P2 --> P3 --> P4
+  classDef phase fill:#eef4fb,stroke:#3b6ea5,color:#1a1a1a
+  classDef stichtag fill:#fff4e0,stroke:#c77700,color:#1a1a1a
+  class P0,P1,P2,P4 phase
+  class P3 stichtag

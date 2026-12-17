@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor B as AE-Team
+  participant S as Skript
+  participant K as Keycloak
+  participant A as AD
+  participant M as Mailserver
+
+  B->>S: Probelauf starten (optional mit Klärfall-Mails)
+  S->>A: Vorabprüfung: Referenzkonto lesen
+  A-->>S: Kennung, E-Mail, Konto-ID, Kontostatus
+  S->>K: Alle Benutzer des Realms abrufen
+  K-->>S: Benutzerliste
+  loop für jeden Benutzer
+    S->>A: AD-Konto zur ITBC-Kennung suchen
+    S->>A: AD-Konten mit derselben E-Mail suchen
+    S->>S: Ergebnis bestimmen: verknüpfbar, Klärfall oder unbestätigt
+  end
+  S->>S: Plausibilität prüfen
+  opt Mails gewünscht und Ergebnis plausibel
+    loop für jeden Klärfall
+      S->>M: Klärfall-Mail mit Grund und Support-Kontakt
+    end
+  end
+  S-->>B: Bericht (Bildschirm, optional als CSV-Datei)
+  Note over S,K: Der Probelauf ändert nichts in Keycloak.

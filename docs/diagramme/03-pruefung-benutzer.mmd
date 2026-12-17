@@ -1,0 +1,23 @@
+flowchart TD
+  S(["Lokaler Benutzer"]) --> Q0{"Schon mit dem<br/>AD-Konto verknüpft?"}
+  Q0 -- ja --> R0["Bereits verknüpft<br/>(nichts zu tun)"]
+  Q0 -- nein --> Q1{"Firmen-E-Mail<br/>bestätigt?"}
+  Q1 -- nein --> RU["Unbestätigt"]
+  Q1 -- ja --> Q2{"AD-Konto mit dieser<br/>ITBC-Kennung vorhanden?"}
+  Q2 -- nein --> K1["Klärfall:<br/>kein AD-Konto zur Kennung"]
+  Q2 -- ja --> Q3{"AD-Konto im AD<br/>aktiv?"}
+  Q3 -- nein --> K2["Klärfall:<br/>AD-Konto im AD deaktiviert"]
+  Q3 -- ja --> Q4{"E-Mail im AD-Konto<br/>hinterlegt?"}
+  Q4 -- nein --> K3["Klärfall:<br/>keine E-Mail im AD"]
+  Q4 -- ja --> Q5{"Firmen-E-Mail gleich<br/>der E-Mail im AD?<br/>(Groß-/Kleinschreibung egal)"}
+  Q5 -- nein --> K4["Klärfall:<br/>E-Mail passt nicht"]
+  Q5 -- ja --> Q6{"Gehört diese E-Mail im AD<br/>nur zu diesem Konto?"}
+  Q6 -- nein --> K5["Klärfall:<br/>E-Mail im AD mehrfach vergeben"]
+  Q6 -- ja --> OK["Verknüpfbar"]
+
+  classDef ok fill:#e6f4ea,stroke:#2e7d32,color:#1a1a1a
+  classDef kf fill:#fdecea,stroke:#c62828,color:#1a1a1a
+  classDef ub fill:#f1f1f1,stroke:#757575,color:#1a1a1a
+  class OK,R0 ok
+  class K1,K2,K3,K4,K5 kf
+  class RU ub

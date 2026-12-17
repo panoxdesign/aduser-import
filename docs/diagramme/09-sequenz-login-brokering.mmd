@@ -1,0 +1,21 @@
+sequenceDiagram
+  actor P as Person
+  participant App as Anwendung
+  participant K as Keycloak
+  participant I as Firmenanmeldung<br/>(ADFS oder Entra ID)
+
+  P->>App: Anwendung öffnen
+  App->>K: Weiterleitung zur Anmeldung
+  K->>I: direkte Weiterleitung zur Firmenanmeldung
+  P->>I: Anmeldung mit Firmen-Anmeldedaten
+  I-->>K: Anmeldung bestätigt, mit ITBC-Kennung und E-Mail
+  alt Benutzer ist schon mit dem AD-Konto verbunden
+    K->>K: anmelden
+  else Aktiver Benutzer mit gleicher Kennung oder gleicher E-Mail vorhanden
+    K->>K: automatisch verbinden (erster Login nach dem Stichtag)
+  else Benutzer mit gleicher Kennung oder E-Mail ist deaktiviert
+    K-->>P: Meldung mit Support-Kontakt
+  else Kein passender Benutzer vorhanden
+    K->>K: Benutzer anlegen, Mitarbeiterrolle vergeben
+  end
+  K-->>App: Anmeldung erfolgreich, ITBC-Kennung und Rollen

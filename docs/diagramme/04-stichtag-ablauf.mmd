@@ -1,0 +1,19 @@
+flowchart TD
+  S(["Start: Stichtag-Lauf mit ausdrücklicher Bestätigung"]) --> V{"Vorabprüfung:<br/>Referenzkonto im AD<br/>vollständig lesbar?"}
+  V -- nein --> A0["Abbruch<br/>Nichts wurde geändert"]
+  V -- ja --> S1["<b>Schritt 1</b><br/>Selbstregistrierung und Passwort vergessen abschalten<br/>Hinweis auf der Login-Seite auf AD-Passwort umstellen"]
+  S1 --> S2["<b>Schritt 2</b><br/>Letzter Probelauf über alle Benutzer"]
+  S2 --> P{"Ergebnis plausibel?<br/>(höchstens 30 % ohne AD-Konto<br/>oder ohne E-Mail im AD)"}
+  P -- nein --> A1["Abbruch<br/>Kein Benutzer verändert<br/>Schalter aus Schritt 1 bleiben gesetzt"]
+  P -- ja --> S3["<b>Schritt 3</b><br/>Klärfälle deaktivieren und per Mail benachrichtigen<br/>Unbestätigte deaktivieren (ohne Mail)"]
+  S3 --> S4["<b>Schritt 4</b><br/>Alle passenden Benutzer verknüpfen"]
+  S4 --> F{"Fehler bei einem<br/>einzelnen Benutzer?"}
+  F -- ja --> FK["Diesen Benutzer als Klärfall<br/>deaktivieren und weitermachen"]
+  FK --> S5
+  F -- nein --> S5["<b>Schritt 5</b><br/>AD-Anbindung einschalten"]
+  S5 --> B(["Bericht über alle Benutzer"])
+
+  classDef stop fill:#fdecea,stroke:#c62828,color:#1a1a1a
+  classDef step fill:#eef4fb,stroke:#3b6ea5,color:#1a1a1a
+  class A0,A1 stop
+  class S1,S2,S3,S4,S5 step
