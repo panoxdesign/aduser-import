@@ -1,0 +1,5 @@
+certs/*.key
+certs/*.pem
+sicherungen/
+__pycache__/
+*.csv

@@ -1,0 +1,93 @@
+# Lab für die Verknüpfung selbstregistrierter Keycloak-Benutzer mit dem AD.
+# Siehe lab/README.md und docs/ablauf-verknuepfung.md.
+#
+#   samba  : Samba AD DC als Ersatz für das Firmen-AD (LDAPS auf 636)
+#   kc     : Keycloak der Anwendung, Realm "app" (Lokale Benutzer)
+#   idp    : zweiter Keycloak, simuliert ADFS/Entra ID für Variante B (Realm "corp", liest das AD)
+#   mailpit: fängt alle Mails ab (Verify Email, Klärfall-Mails)
+
+name: keycloak-ad-lab
+
+services:
+  samba:
+    image: diegogslomp/samba-ad-dc:latest
+    hostname: dc1
+    domainname: lab.local
+    privileged: true
+    environment:
+      REALM: LAB.LOCAL
+      DOMAIN: LAB
+      ADMIN_PASS: ${SAMBA_ADMIN_PASS:-Lab-Admin-Passw0rd!}
+      DNS_FORWARDER: 127.0.0.11
+      BIND_NETWORK_INTERFACES: "false"
+    networks:
+      lab:
+        aliases: [dc1.lab.local]
+    ports:
+      - "636:636"
+    # nach dem Provisioning das Lab-Zertifikat für LDAPS einsetzen (certs/gen-certs.sh)
+    command:
+      - bash
+      - -c
+      - >-
+        samba-domain-provision &&
+        install -m 600 /lab-certs/dc1.key /usr/local/samba/private/tls/key.pem &&
+        install -m 644 /lab-certs/dc1.pem /usr/local/samba/private/tls/cert.pem &&
+        install -m 644 /lab-certs/lab-ca.pem /usr/local/samba/private/tls/ca.pem &&
+        exec samba -F
+    volumes:
+      - samba-data:/usr/local/samba
+      - ./certs:/lab-certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qf /lab-certs/dc1.pem /usr/local/samba/private/tls/cert.pem && samba-tool user list >/dev/null 2>&1"]
+      interval: 5s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:latest
+    networks: [lab]
+    ports:
+      - "8025:8025"   # Web-UI und API
+      - "1025:1025"   # SMTP (für das Verknüpfungs-Skript)
+
+  kc:
+    image: keycloak/keycloak:26.8.3
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: "8080"
+      # Lab-CA, damit LDAPS ohne Abschalten der Zertifikatsprüfung funktioniert
+      KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores/lab-ca.pem
+    networks: [lab]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./certs/lab-ca.pem:/opt/keycloak/conf/truststores/lab-ca.pem:ro
+    depends_on:
+      samba: { condition: service_healthy }
+
+  idp:
+    image: keycloak/keycloak:26.8.3
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: "8080"
+      # Browser erreicht den IdP über localhost:8081, der Keycloak "kc" über idp:8080
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores/lab-ca.pem
+    networks: [lab]
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./certs/lab-ca.pem:/opt/keycloak/conf/truststores/lab-ca.pem:ro
+    depends_on:
+      samba: { condition: service_healthy }
+
+networks:
+  lab: {}
+
+volumes:
+  samba-data: {}
