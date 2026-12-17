@@ -1,8 +1,10 @@
 # Umstellung der Anmeldung auf das Firmen-AD
 
-**Stand:** 17.12.2026
-**Status:** Entwurf zur Abstimmung
-**Repository:** `<URL des Repositorys eintragen>`
+| | |
+|---|---|
+| **Stand** | 17.12.2026 |
+| **Status** | Entwurf zur Abstimmung |
+| **Repository** | `<URL des Repositorys eintragen>` |
 
 Alle Dateipfade in diesem Dokument beziehen sich auf dieses Repository. Die Diagramme liegen dort als Bilder im Ordner `docs/diagramme/`. Daneben liegt jedes Diagramm zusätzlich als Textbeschreibung (Dateiendung `.mmd`, Format „Mermaid“). Wer ein Diagramm ändern will, ändert diesen Text und erzeugt das Bild mit `docs/diagramme/render.sh` neu. Fachbegriffe wie „Klärfall“ oder „Verknüpfter Benutzer“ sind im Glossar am Ende erklärt.
 
